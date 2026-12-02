@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated FolioPress user profile, retention policy, and theme preference.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "User editable display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified account email address."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 150000,
+          "description": "Profile avatar URL or compact compressed data URL."
+        },
+        "retentionDays": {
+          "type": "number",
+          "description": "History retention policy in days (7, 30, 90, 365, or 0 for unlimited)."
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["light", "dark", "system"],
+          "maxLength": 16,
+          "description": "Preferred UI color theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "retentionDays", "createdAt", "updatedAt"]
+    },
+    "ProcessingRecord": {
+      "title": "ProcessingRecord",
+      "description": "Metadata record of a local browser photo or PDF processing job saved for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Record identifier matching document ID."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "tool": {
+          "type": "string",
+          "enum": ["photo-compressor", "photo-editor", "pdf-compressor", "pdf-editor"],
+          "maxLength": 32,
+          "description": "Tool used for processing."
+        },
+        "actionSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Short summary of operations applied."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "description": "Primary file name processed."
+        },
+        "fileCount": {
+          "type": "number",
+          "description": "Number of files processed in the job."
+        },
+        "originalBytes": {
+          "type": "number",
+          "description": "Total input size in bytes."
+        },
+        "outputBytes": {
+          "type": "number",
+          "description": "Total output size in bytes."
+        },
+        "savedBytes": {
+          "type": "number",
+          "description": "Bytes saved (can be 0 if format conversion increased size)."
+        },
+        "savedPercent": {
+          "type": "number",
+          "description": "Percentage saved relative to originalBytes."
+        },
+        "outputFormat": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Resulting file format or archive type."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the processing job."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "tool",
+        "actionSummary",
+        "fileName",
+        "fileCount",
+        "originalBytes",
+        "outputBytes",
+        "savedBytes",
+        "savedPercent",
+        "outputFormat",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, retention policy, and theme settings isolated by owner UID."
+    },
+    "/users/{userId}/history/{recordId}": {
+      "schema": { "$ref": "#/entities/ProcessingRecord" },
+      "description": "User-isolated processing history subcollection gated by parent user profile ownership."
+    }
+  }
+}

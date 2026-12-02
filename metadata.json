@@ -1,0 +1,6 @@
+{
+  "name": "FolioPress",
+  "description": "Local browser-based Photo & PDF Compression and Editing Studio with private account history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
